@@ -6,6 +6,34 @@ import path from 'node:path';
 import type { AddressInfo } from 'node:net';
 import { startStaticServer, type StaticServerHandle } from './static-server.js';
 
+// Exercise actual loopback HTTP without Fetch's browser-only unsafe-port list:
+// an OS-assigned ephemeral port can otherwise randomly make these tests fail.
+function fetchLocal(url: string, init?: { method?: string; headers?: Record<string, string>; body?: string }) {
+  return new Promise<{ status: number; headers: Headers; text: () => Promise<string>; json: () => Promise<unknown> }>(
+    (resolve, reject) => {
+      const request = http.request(url, { method: init?.method ?? 'GET', headers: init?.headers }, (response) => {
+        const chunks: Buffer[] = [];
+        response.on('data', (chunk: Buffer) => chunks.push(chunk));
+        response.on('error', reject);
+        response.on('end', () => {
+          const text = Buffer.concat(chunks).toString('utf8');
+          const headers = new Headers();
+          for (let i = 0; i < response.rawHeaders.length; i += 2)
+            headers.append(response.rawHeaders[i], response.rawHeaders[i + 1]);
+          resolve({
+            status: response.statusCode ?? 0,
+            headers,
+            text: async () => text,
+            json: async () => JSON.parse(text) as unknown,
+          });
+        });
+      });
+      request.on('error', reject);
+      request.end(init?.body);
+    }
+  );
+}
+
 async function mkRendererFixture(): Promise<string> {
   const dir = await fs.mkdtemp(path.join(os.tmpdir(), 'ws-static-'));
   await fs.writeFile(path.join(dir, 'index.html'), '<!doctype html><title>root</title>');
@@ -51,7 +79,7 @@ describe('static-server', () => {
     const backend = await startMockBackend((_req, res) => res.end('nope'));
     stopBackend = backend.close;
     handle = await startStaticServer({ staticDir, backendPort: backend.port, port: 0 });
-    const r = await fetch(`${handle.localUrl}/`);
+    const r = await fetchLocal(`${handle.localUrl}/`);
     expect(r.status).toBe(200);
     const text = await r.text();
     expect(text).toContain('<title>root</title>');
@@ -61,7 +89,7 @@ describe('static-server', () => {
     const backend = await startMockBackend((_req, res) => res.end('nope'));
     stopBackend = backend.close;
     handle = await startStaticServer({ staticDir, backendPort: backend.port, port: 0 });
-    const r = await fetch(`${handle.localUrl}/chat/123`);
+    const r = await fetchLocal(`${handle.localUrl}/chat/123`);
     expect(r.status).toBe(200);
     expect(await r.text()).toContain('<title>root</title>');
   });
@@ -70,7 +98,7 @@ describe('static-server', () => {
     const backend = await startMockBackend((_req, res) => res.end('nope'));
     stopBackend = backend.close;
     handle = await startStaticServer({ staticDir, backendPort: backend.port, port: 0 });
-    const r = await fetch(`${handle.localUrl}/assets/main.js`);
+    const r = await fetchLocal(`${handle.localUrl}/assets/main.js`);
     expect(r.status).toBe(200);
     expect(await r.text()).toContain('hi');
   });
@@ -82,7 +110,7 @@ describe('static-server', () => {
     });
     stopBackend = backend.close;
     handle = await startStaticServer({ staticDir, backendPort: backend.port, port: 0 });
-    const r = await fetch(`${handle.localUrl}/api/anything`);
+    const r = await fetchLocal(`${handle.localUrl}/api/anything`);
     expect(r.status).toBe(200);
     const json = (await r.json()) as { path: string };
     expect(json.path).toBe('/api/anything');
@@ -103,7 +131,7 @@ describe('static-server', () => {
     stopBackend = backend.close;
     handle = await startStaticServer({ staticDir, backendPort: backend.port, port: 0 });
 
-    const r = await fetch(`${handle.localUrl}/login`, {
+    const r = await fetchLocal(`${handle.localUrl}/login`, {
       method: 'POST',
       headers: { 'content-type': 'application/json' },
       body: JSON.stringify({ username: 'admin', password: 'anything' }),
@@ -126,7 +154,7 @@ describe('static-server', () => {
     stopBackend = backend.close;
     handle = await startStaticServer({ staticDir, backendPort: backend.port, port: 0 });
 
-    const r = await fetch(`${handle.localUrl}/api/auth/user`);
+    const r = await fetchLocal(`${handle.localUrl}/api/auth/user`);
     expect(r.status).toBe(200);
     const json = (await r.json()) as { user: { username: string } };
     expect(json.user.username).toBe('from-backend');
@@ -147,7 +175,7 @@ describe('static-server', () => {
     stopBackend = backend.close;
     handle = await startStaticServer({ staticDir, backendPort: backend.port, port: 0 });
 
-    const r = await fetch(`${handle.localUrl}/logout`, { method: 'POST' });
+    const r = await fetchLocal(`${handle.localUrl}/logout`, { method: 'POST' });
     expect(r.status).toBe(200);
     expect(r.headers.get('set-cookie')).toMatch(/Max-Age=0/);
   });
@@ -159,7 +187,7 @@ describe('static-server', () => {
     await placeholder.close();
 
     handle = await startStaticServer({ staticDir, backendPort: freePort, port: 0 });
-    const r = await fetch(`${handle.localUrl}/api/anything`);
+    const r = await fetchLocal(`${handle.localUrl}/api/anything`);
     expect(r.status).toBe(502);
   });
 
