@@ -82,9 +82,49 @@ describe('useGuidSend', () => {
     swrMutateMock.mockResolvedValue(undefined);
   });
 
+  it('starts an ordinary chat without an assistant and ignores stale bot defaults', async () => {
+    const deps = createDeps();
+    deps.plainChat = true;
+    deps.selectedAssistantId = null;
+    deps.current_model = { id: 'provider', use_model: 'model' } as never;
+    deps.assistantDefaultSkillIds = ['bot-only-skill'];
+    deps.assistantDefaultMcpIds = ['mcp-user'];
+    deps.selectedMcpServerIds = undefined;
+    deps.selectedThoughtLevelValue = 'high';
+    const { result } = renderHook(() => useGuidSend(deps));
+    expect(result.current.isButtonDisabled).toBe(false);
+    await act(async () => {
+      await result.current.handleSend();
+    });
+    const payload = createConversationInvokeMock.mock.calls[0][0];
+    expect(payload).toMatchObject({
+      type: 'aionrs',
+      model: deps.current_model,
+      extra: { thought_level: 'high', selected_mcp_server_ids: [] },
+    });
+    expect(payload.assistant).toBeUndefined();
+    expect(payload.extra.context).toBeUndefined();
+    expect(payload.extra.system_prompt).toContain('Selected model ID: "model".');
+    expect(payload.extra.system_prompt).toContain('Do not introduce yourself as AionUi');
+    expect(payload.extra.preset_enabled_skills).toBeUndefined();
+    expect(deps.navigate).toHaveBeenCalledWith('/conversation/conv-1');
+  });
+
+  it('does not create a plain chat when no model is configured', async () => {
+    const deps = createDeps();
+    deps.plainChat = true;
+    deps.selectedAssistantId = null;
+    const { result } = renderHook(() => useGuidSend(deps));
+    await act(async () => {
+      await result.current.handleSend();
+    });
+    expect(createConversationInvokeMock).not.toHaveBeenCalled();
+    expect(deps.navigate).not.toHaveBeenCalled();
+  });
+
   it('passes selected mode into assistant conversation overrides when creating a preset ACP conversation', async () => {
     const deps = createDeps();
-    (deps as any).selectedThoughtLevelValue = 'high';
+    deps.selectedThoughtLevelValue = 'high';
 
     const { result } = renderHook(() => useGuidSend(deps));
 

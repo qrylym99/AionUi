@@ -1,0 +1,60 @@
+/* Workbench modes by qrylym99, 2026-12-14. Apache-2.0. */
+.menu {
+  width: min(360px, calc(100vw - 70px));
+  padding: 4px 6px;
+}
+.menu > :global(.arco-btn) {
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+  gap: 8px;
+  width: 100%;
+  text-align: left;
+  color: var(--text-primary);
+  height: auto;
+  min-height: 42px;
+  padding: 9px 10px;
+  white-space: normal;
+  border-radius: 7px;
+}
+.menuText {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  flex: 1;
+  min-width: 0;
+}
+.menuText strong {
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--text-primary);
+}
+.menuText small {
+  line-height: 16px;
+}
+.menu small {
+  color: var(--text-secondary);
+  font-size: 11px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.menuLabel {
+  font-size: 11px;
+  color: var(--text-secondary);
+  padding: 12px 8px 4px;
+  border-top: 1px solid var(--border-base);
+  margin-top: 5px;
+}
+.status {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  flex-wrap: wrap;
+  min-width: 0;
+}
+.presetSelect {
+  width: 110px;
+}
+.status :global(.arco-select-view) {
+  background: transparent;
+}

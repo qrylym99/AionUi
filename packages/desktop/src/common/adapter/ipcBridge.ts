@@ -1819,6 +1819,8 @@ export interface ICreateConversationParams {
     locale?: string;
     conversation_overrides?: {
       model?: string;
+      /** Modified by qrylym99: forward the user's reasoning effort for new sessions. */
+      thought_level?: string;
       permission?: string;
       skill_ids?: string[];
       disabled_builtin_skill_ids?: string[];
@@ -1840,6 +1842,8 @@ export interface ICreateConversationParams {
     };
     web_search_engine?: 'google' | 'default';
     context?: string;
+    /** Custom instructions consumed by the Aionrs runtime. */
+    system_prompt?: string;
     context_file_name?: string;
     /** Transient: preset opt-in skills. Consumed by backend create handler
      *  and stripped before persistence. */
@@ -1851,6 +1855,7 @@ export interface ICreateConversationParams {
     selected_session_mcp_servers?: ISessionMcpServer[];
     codex_model?: string;
     thought_level?: string;
+    session_mode?: string;
     cached_config_options?: import('../types/platform/acpTypes').AcpSessionConfigOption[];
     pending_config_options?: Record<string, string>;
     runtime_validation?: {

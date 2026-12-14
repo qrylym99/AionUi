@@ -4,6 +4,7 @@
  * SPDX-License-Identifier: Apache-2.0
  */
 
+import { stripModeContext } from '@/renderer/components/chat/SendBox/WorkbenchModes/modeState';
 import type { IMessageText } from '@/common/chat/chatLib';
 import { parseFileMarker, resolveMessageFilePath } from './fileMarker';
 import SessionMentionAction from './SessionMentionAction';
@@ -110,6 +111,7 @@ const MessageText: React.FC<{
   const contentToRender = useMemo(() => {
     let content = message.content.content;
     if (typeof content === 'string') {
+      if (message.position === 'right') content = stripModeContext(content);
       if (hasThinkTags(content)) {
         content = stripThinkTags(content);
       }
@@ -120,7 +122,7 @@ const MessageText: React.FC<{
       return content;
     }
     return content;
-  }, [message.content.content]);
+  }, [message.content.content, message.position]);
 
   const { t } = useTranslation();
   const [showCopyAlert, setShowCopyAlert] = useState(false);

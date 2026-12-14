@@ -2,6 +2,7 @@
  * @license
  * Copyright 2025 AionUi (aionui.com)
  * SPDX-License-Identifier: Apache-2.0
+ * Modified by qrylym99 on 2026-12-14: share assistant navigation styling with Bot.
  */
 
 import React from 'react';
@@ -12,6 +13,8 @@ import classNames from 'classnames';
 import type { SiderTooltipProps } from '@renderer/utils/ui/siderTooltip';
 
 interface SiderAssistantEntryProps {
+  label?: string;
+  icon?: typeof Ghost;
   isMobile: boolean;
   isActive: boolean;
   collapsed: boolean;
@@ -20,6 +23,8 @@ interface SiderAssistantEntryProps {
 }
 
 const SiderAssistantEntry: React.FC<SiderAssistantEntryProps> = ({
+  label,
+  icon: EntryIcon = Ghost,
   isMobile,
   isActive,
   collapsed,
@@ -27,10 +32,11 @@ const SiderAssistantEntry: React.FC<SiderAssistantEntryProps> = ({
   onClick,
 }) => {
   const { t } = useTranslation();
+  const entryLabel = label ?? t('settings.assistants');
 
   if (collapsed) {
     return (
-      <Tooltip {...siderTooltipProps} content={t('settings.assistants')} position='right'>
+      <Tooltip {...siderTooltipProps} content={entryLabel} position='right'>
         <div
           className={classNames(
             'w-full h-34px flex items-center justify-center cursor-pointer transition-colors rd-8px text-t-primary',
@@ -38,7 +44,7 @@ const SiderAssistantEntry: React.FC<SiderAssistantEntryProps> = ({
           )}
           onClick={onClick}
         >
-          <Ghost
+          <EntryIcon
             theme='outline'
             size='20'
             fill='currentColor'
@@ -51,7 +57,7 @@ const SiderAssistantEntry: React.FC<SiderAssistantEntryProps> = ({
   }
 
   return (
-    <Tooltip {...siderTooltipProps} content={t('settings.assistants')} position='right'>
+    <Tooltip {...siderTooltipProps} content={entryLabel} position='right'>
       <div
         className={classNames(
           'box-border group h-34px w-full flex items-center justify-start gap-8px ps-10px pe-8px rd-0.5rem cursor-pointer shrink-0 transition-all text-t-primary',
@@ -61,7 +67,7 @@ const SiderAssistantEntry: React.FC<SiderAssistantEntryProps> = ({
         onClick={onClick}
       >
         <span className='size-22px flex items-center justify-center shrink-0 text-t-primary'>
-          <Ghost
+          <EntryIcon
             theme='outline'
             size='16'
             fill='currentColor'
@@ -69,9 +75,7 @@ const SiderAssistantEntry: React.FC<SiderAssistantEntryProps> = ({
             style={{ lineHeight: 0 }}
           />
         </span>
-        <span className='collapsed-hidden text-t-primary text-14px font-[500] leading-24px'>
-          {t('settings.assistants')}
-        </span>
+        <span className='collapsed-hidden text-t-primary text-14px font-[500] leading-24px'>{entryLabel}</span>
       </div>
     </Tooltip>
   );

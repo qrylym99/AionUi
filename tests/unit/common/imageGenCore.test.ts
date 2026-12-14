@@ -18,6 +18,25 @@ function createWorkspace(): string {
   return dir;
 }
 
+// Windows may require Developer Mode for file symlinks. Keep directory escape
+// coverage using junctions, and run file-symlink cases wherever supported.
+const fileSymlinksSupported = (() => {
+  const directory = createWorkspace();
+  const target = join(directory, 'symlink-probe.txt');
+  writeFileSync(target, 'probe');
+  try {
+    symlinkSync(target, join(directory, 'symlink-probe-link.txt'), 'file');
+    return true;
+  } catch (error) {
+    if (
+      process.platform === 'win32' &&
+      ['EPERM', 'EACCES', 'ENOTSUP'].includes((error as NodeJS.ErrnoException).code ?? '')
+    )
+      return false;
+    throw error;
+  }
+})();
+
 function createImageFile(dir: string, name: string): string {
   const filePath = join(dir, name);
   writeFileSync(filePath, PNG_1x1);
@@ -140,7 +159,7 @@ describe('processImageUri', () => {
     await expect(processImageUri('nonexistent.png', ws)).rejects.toThrow('Image file not found');
   });
 
-  it('should block a symlink inside the workspace that points outside', async () => {
+  it.skipIf(!fileSymlinksSupported)('should block a symlink inside the workspace that points outside', async () => {
     const ws = createWorkspace();
     // Secret image lives outside the workspace; a symlink inside the workspace
     // points to it. The lexical containment check passes for the link path, but
@@ -156,12 +175,12 @@ describe('processImageUri', () => {
     const ws = createWorkspace();
     const outsideDir = createWorkspace();
     createImageFile(outsideDir, 'secret.png');
-    symlinkSync(outsideDir, join(ws, 'linked-dir'), 'dir');
+    symlinkSync(outsideDir, join(ws, 'linked-dir'), process.platform === 'win32' ? 'junction' : 'dir');
 
     await expect(processImageUri('linked-dir/secret.png', ws)).rejects.toThrow('Path traversal blocked');
   });
 
-  it('should allow a symlink inside the workspace that stays inside', async () => {
+  it.skipIf(!fileSymlinksSupported)('should allow a symlink inside the workspace that stays inside', async () => {
     const ws = createWorkspace();
     const imgPath = createImageFile(ws, 'real.png');
     symlinkSync(imgPath, join(ws, 'alias.png'));

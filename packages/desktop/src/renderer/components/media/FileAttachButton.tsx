@@ -22,6 +22,7 @@ import useSWR from 'swr';
 interface FileAttachButtonProps {
   openFileSelector: () => void;
   onLocalFilesAdded?: (files: FileMetadata[]) => void;
+  workbenchMenu?: React.ReactNode;
   loadedSkills?: string[];
   loadedMcpStatuses?: IConversationMcpStatus[];
 }
@@ -77,6 +78,7 @@ const FileAttachButton: React.FC<FileAttachButtonProps> = ({
   onLocalFilesAdded,
   loadedSkills,
   loadedMcpStatuses,
+  workbenchMenu,
 }) => {
   const conversationContext = useConversationContextSafe();
   const { t } = useTranslation();
@@ -132,7 +134,7 @@ const FileAttachButton: React.FC<FileAttachButtonProps> = ({
   const hasMcpServers = mcpStatuses.length > 0;
   const plusIcon = <Plus theme='outline' size='14' strokeWidth={2} fill={iconColors.primary} />;
 
-  if (isDesktop && !hasSkills && !hasMcpServers) {
+  if (isDesktop && !hasSkills && !hasMcpServers && !workbenchMenu) {
     return (
       <Button
         type='secondary'
@@ -276,6 +278,7 @@ const FileAttachButton: React.FC<FileAttachButtonProps> = ({
         </>
       )}
 
+      {workbenchMenu}
       {/* 文件操作最常用，在最下（离 + 最近） */}
       <div className='px-6px'>
         {!isDesktop && (

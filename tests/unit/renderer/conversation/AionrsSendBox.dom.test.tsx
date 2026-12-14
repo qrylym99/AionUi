@@ -55,6 +55,7 @@ vi.mock('@/common', () => ({
 vi.mock('@/renderer/components/chat/SendBox', () => ({
   default: ({
     onSend,
+    placeholder,
     onChange,
     active,
     onFocused,
@@ -71,6 +72,7 @@ vi.mock('@/renderer/components/chat/SendBox', () => ({
     isTeamConversation,
   }: {
     onSend: (message: string) => Promise<void>;
+    placeholder?: string;
     onChange?: (value: string) => void;
     active?: boolean;
     onFocused?: () => void;
@@ -87,6 +89,7 @@ vi.mock('@/renderer/components/chat/SendBox', () => ({
     isTeamConversation?: boolean;
   }) => {
     sendBoxPropsSpy({
+      placeholder,
       active,
       onFocused,
       disabled,
@@ -255,6 +258,11 @@ vi.mock('@/renderer/utils/file/messageFiles', () => ({
   collectChatFileRefs: () => [],
   splitChatFileRefs: () => ({ uploadFiles: [], atPath: [] }),
 }));
+vi.mock('@/renderer/components/chat/SendBox/WorkbenchModes/ModeControls', () => ({
+  ModeMenu: () => null,
+  ModeStatus: () => null,
+  ModeDialogs: () => null,
+}));
 vi.mock('@arco-design/web-react', () => ({
   Message: {
     warning: vi.fn(),
@@ -309,6 +317,16 @@ describe('AionrsSendBox', () => {
     useTeamPermissionMock.mockReturnValue(null);
     draftContentRef.current = '';
     runtimeViewIsProcessingRef.current = false;
+  });
+
+  it('shows a neutral placeholder for ordinary chats', () => {
+    render(<AionrsSendBox conversation_id='conv-1' modelSelection={modelSelection} />);
+    expect(sendBoxPropsSpy.mock.calls.at(-1)?.[0].placeholder).toBe('guid.plainChatPlaceholder');
+  });
+
+  it('retains the named assistant placeholder for dedicated Bot chats', () => {
+    render(<AionrsSendBox conversation_id='conv-1' modelSelection={modelSelection} agent_name='My Bot' />);
+    expect(sendBoxPropsSpy.mock.calls.at(-1)?.[0].placeholder).toBe('acp.sendbox.placeholder');
   });
 
   it('does not warm up team session when draft content changes', async () => {

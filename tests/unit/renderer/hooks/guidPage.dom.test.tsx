@@ -2,6 +2,7 @@
  * @license
  * Copyright 2025 AionUi (aionui.com)
  * SPDX-License-Identifier: Apache-2.0
+ * Modified by qrylym99 on 2026-12-13: verify personal workspace settings navigation.
  */
 
 import { render, screen, waitFor } from '@testing-library/react';
@@ -348,6 +349,13 @@ describe('GuidPage', () => {
     ];
   });
 
+  it('keeps the home free of duplicate settings and Bot shortcut buttons', () => {
+    render(<GuidPage />);
+    expect(screen.queryByRole('button', { name: 'guid.configureModels' })).not.toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'guid.customizeAppearance' })).not.toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'guid.bot.title' })).not.toBeInTheDocument();
+  });
+
   it('keeps the existing replace contract for ordinary Guid prefills', () => {
     locationMock.state = { prefillPrompt: 'Replace with this prompt' };
     guidInputMock.setInput.mockClear();
@@ -427,20 +435,16 @@ describe('GuidPage', () => {
     expect(navigateMock).toHaveBeenCalledWith('/guid', { replace: true, state: null });
   });
 
-  it('keeps a generic conversation heading and omits assistant-detail chrome on the home page', () => {
+  it('shows the personal workspace heading and omits assistant-detail chrome on the home page', () => {
     render(<GuidPage />);
 
     expect(screen.queryByLabelText('common.back')).not.toBeInTheDocument();
     expect(screen.queryByLabelText('Assistant Details')).not.toBeInTheDocument();
-    expect(screen.getByText('conversation.welcome.title')).toBeInTheDocument();
-    expect(screen.getByTestId('assistant-selection-area')).toBeInTheDocument();
-    const latestAssistantSelectionAreaProps = capturedAssistantSelectionAreaProps.at(-1);
+    expect(screen.getByText('guid.brandName')).toBeInTheDocument();
+    expect(screen.queryByTestId('assistant-selection-area')).not.toBeInTheDocument();
     const latestGuidActionRowProps = capturedGuidActionRowProps.at(-1);
     const latestGuidInputCardProps = capturedGuidInputCardProps.at(-1);
 
-    expect(capturedAssistantSelectionAreaProps.length).toBeGreaterThan(0);
-    expect(latestAssistantSelectionAreaProps).not.toHaveProperty('is_presetAgent');
-    expect(latestAssistantSelectionAreaProps).not.toHaveProperty('selectedAgentInfo');
     expect(capturedGuidActionRowProps.length).toBeGreaterThan(0);
     expect(latestGuidActionRowProps).not.toHaveProperty('hidePresetTag');
     expect(latestGuidActionRowProps).not.toHaveProperty('is_presetAgent');
@@ -460,14 +464,15 @@ describe('GuidPage', () => {
 
     render(<GuidPage />);
 
-    expect(useGuidAssistantSelectionMock).toHaveBeenCalledWith(
-      expect.objectContaining({
-        preselectAssistantId: undefined,
-      })
-    );
+    expect(useGuidAssistantSelectionMock).not.toHaveBeenCalled();
+    expect(capturedGuidSendDeps.at(-1)).toMatchObject({
+      plainChat: true,
+      selectedAssistantId: null,
+      selectedAssistantBackend: 'aionrs',
+    });
   });
 
-  it('renders example prompts with wrapping text for long assistant suggestions', () => {
+  it('omits recommendations even when the selected assistant provides them', () => {
     agentSelectionMock.assistants = [
       {
         id: 'bare-aionrs',
@@ -506,20 +511,17 @@ describe('GuidPage', () => {
 
     render(<GuidPage />);
 
-    const promptButton = screen.getByRole('button', {
-      name: /Create a three-page financial dashboard with profit/i,
-    });
-
-    expect(promptButton.className).toContain('!whitespace-normal');
-    expect(promptButton.className).toContain('!break-words');
+    expect(
+      screen.queryByRole('button', { name: /Create a three-page financial dashboard with profit/i })
+    ).not.toBeInTheDocument();
   });
 
-  it('falls back to default instruction prompts when the selected assistant has no recommendations', () => {
+  it('does not show instruction suggestions when the selected assistant has no recommendations', () => {
     render(<GuidPage />);
 
-    expect(screen.getByRole('button', { name: 'guid.defaultPrompts.understand' })).toBeInTheDocument();
-    expect(screen.getByRole('button', { name: 'guid.defaultPrompts.cleanup' })).toBeInTheDocument();
-    expect(screen.getByRole('button', { name: 'guid.defaultPrompts.create' })).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'guid.defaultPrompts.understand' })).not.toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'guid.defaultPrompts.cleanup' })).not.toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'guid.defaultPrompts.create' })).not.toBeInTheDocument();
   });
 
   it('does not seed skill defaults from the assistant list while detail is loading', async () => {
@@ -558,93 +560,23 @@ describe('GuidPage', () => {
     });
   });
 
-  it('applies an aionrs assistant default model after provider models load', async () => {
+  it('keeps the provider model independent from previously selected assistant defaults', () => {
     swrMock.useSWRMock.mockReturnValue({ data: assistantDetailFixture });
     resolveGuidAssistantDefaultsMock.mockReturnValue({
-      modelId: 'gpt-4.1',
-      disabledBuiltinSkillIds: [],
-      skillIds: [],
-      mcpIds: [],
-    });
-
-    const { rerender } = render(<GuidPage />);
-
-    expect(modelSelectionMock.setCurrentModel).not.toHaveBeenCalled();
-
-    modelSelectionMock.modelList = [
-      {
-        id: 'provider-openai',
-        name: 'OpenAI',
-        models: ['gpt-4.1'],
-        use_model: 'gpt-4o',
-        enabled: true,
-      },
-    ];
-
-    rerender(<GuidPage />);
-
-    await vi.waitFor(() => {
-      expect(modelSelectionMock.setCurrentModel).toHaveBeenCalledWith(
-        expect.objectContaining({
-          id: 'provider-openai',
-          use_model: 'gpt-4.1',
-        }),
-        { persistPreference: false }
-      );
-    });
-  });
-
-  it('does not reapply assistant default model over a guid-page model selection', async () => {
-    swrMock.useSWRMock.mockReturnValue({ data: assistantDetailFixture });
-    resolveGuidAssistantDefaultsMock.mockReturnValue({
-      modelId: 'default',
+      modelId: 'assistant-model',
       disabledBuiltinSkillIds: [],
       skillIds: [],
       mcpIds: [],
     });
     agentSelectionMock.selectedAssistantBackend = 'claude';
-    agentSelectionMock.currentAcpCachedModelInfo = {
-      current_model_id: 'default',
-      current_model_label: 'Default',
-      available_models: [
-        { id: 'default', label: 'Default' },
-        { id: 'global.anthropic.claude-opus-4-8', label: 'Opus 4.8' },
-      ],
-    };
-
-    const { rerender } = render(<GuidPage />);
-
-    await vi.waitFor(() => {
-      expect(agentSelectionMock.setSelectedAcpModel).toHaveBeenCalledWith('default', { persistPreference: false });
+    render(<GuidPage />);
+    expect(modelSelectionMock.setCurrentModel).not.toHaveBeenCalled();
+    expect(capturedGuidSendDeps.at(-1)).toMatchObject({
+      plainChat: true,
+      selectedAssistantId: null,
+      selectedAssistantBackend: 'aionrs',
     });
-    agentSelectionMock.setSelectedAcpModel.mockClear();
-
-    const latestActionRowProps = capturedGuidActionRowProps.at(-1);
-    const modelSelectorNode = latestActionRowProps?.modelSelectorNode as React.ReactElement<{
-      setSelectedAcpModel: (model: string) => void;
-    }>;
-    const setSelectedAcpModel = modelSelectorNode.props.setSelectedAcpModel;
-    setSelectedAcpModel('global.anthropic.claude-opus-4-8');
-
-    expect(agentSelectionMock.setSelectedAcpModel).toHaveBeenCalledWith('global.anthropic.claude-opus-4-8', {
-      persistPreference: false,
-    });
-    agentSelectionMock.setSelectedAcpModel.mockClear();
-
-    agentSelectionMock.currentAcpCachedModelInfo = {
-      current_model_id: 'default',
-      current_model_label: 'Default',
-      available_models: [
-        { id: 'default', label: 'Default' },
-        { id: 'global.anthropic.claude-opus-4-8', label: 'Opus 4.8' },
-        { id: 'global.anthropic.claude-sonnet-4-8', label: 'Sonnet 4.8' },
-      ],
-    };
-    rerender(<GuidPage />);
-
-    expect(agentSelectionMock.setSelectedAcpModel).not.toHaveBeenCalledWith('default', {
-      persistPreference: false,
-    });
+    expect(capturedGuidActionRowProps.at(-1)).toMatchObject({ isGeminiMode: true, modeBackend: 'aionrs' });
   });
 
   it('sends on Enter with empty input (empty-input start), matching the button', () => {

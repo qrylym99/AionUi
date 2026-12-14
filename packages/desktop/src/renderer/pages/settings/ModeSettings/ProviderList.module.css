@@ -1,0 +1,92 @@
+/* Compact model settings by qrylym99, 2026-12-14. Apache-2.0. */
+.page {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  max-width: 850px;
+}
+.search {
+  max-width: 310px;
+  margin-top: 8px;
+}
+.providerList {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.providerRow {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  min-height: 70px;
+  padding: 14px 18px;
+  border: 1px solid var(--border-base);
+  border-radius: 14px;
+  background: var(--bg-1);
+}
+.providerIdentity,
+.providerActions {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+}
+.providerIdentity {
+  flex-wrap: wrap;
+}
+.providerIdentity h3 {
+  color: var(--text-primary);
+  font-size: 14px;
+  margin: 0;
+  font-weight: 500;
+  overflow-wrap: anywhere;
+}
+.providerActions {
+  flex-shrink: 0;
+}
+.modelCount {
+  color: var(--text-secondary);
+  font-size: 11px;
+}
+.statusDot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--text-secondary);
+  flex-shrink: 0;
+}
+.enabled {
+  background: var(--success);
+}
+.addProvider:global(.arco-btn) {
+  height: 44px;
+  border-radius: 12px;
+  color: var(--text-secondary);
+}
+.listHint {
+  color: var(--text-secondary);
+  font-size: 11px;
+  line-height: 1.8;
+  margin: 0;
+}
+.modalForm :global(.arco-card) {
+  border: 0;
+  background: transparent;
+  margin: 0;
+}
+.modalForm :global(.arco-card-header) {
+  display: none;
+}
+.modalForm :global(.arco-card-body) {
+  padding: 0;
+}
+@media (max-width: 650px) {
+  .providerRow {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+  .providerActions {
+    align-self: flex-end;
+  }
+}

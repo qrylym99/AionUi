@@ -110,6 +110,9 @@ type GuidActionRowProps = {
   selectedMcpServerIds: string[];
   onToggleMcpServer: (serverId: string) => void;
 
+  workbenchMenu?: React.ReactNode;
+  workbenchActions?: MobileActionSheetEntry[];
+
   // Send button
   loading: boolean;
   isButtonDisabled: boolean;
@@ -146,6 +149,8 @@ const GuidActionRow: React.FC<GuidActionRowProps> = ({
   isButtonDisabled,
   speechInputNode,
   onSend,
+  workbenchMenu,
+  workbenchActions = [],
 }) => {
   const { t } = useTranslation();
   const layout = useLayoutContext();
@@ -472,6 +477,7 @@ const GuidActionRow: React.FC<GuidActionRowProps> = ({
           </div>
         </Menu.Item>
       )}
+      {workbenchMenu}
       {allSkills.length > 0 && (
         <Menu.SubMenu
           key='skills'
@@ -588,7 +594,7 @@ const GuidActionRow: React.FC<GuidActionRowProps> = ({
               )}
             </span>
           ) : (
-            <Dropdown trigger='hover' onVisibleChange={handlePlusDropdownVisibleChange} droplist={menuContent}>
+            <Dropdown trigger='click' onVisibleChange={handlePlusDropdownVisibleChange} droplist={menuContent}>
               <span className='flex items-center gap-4px cursor-pointer lh-[1]'>
                 <Button
                   type='secondary'
@@ -626,7 +632,7 @@ const GuidActionRow: React.FC<GuidActionRowProps> = ({
           open={isSheetOpen}
           onClose={() => setIsSheetOpen(false)}
           title={t('common.more')}
-          entries={sheetEntries}
+          entries={[...workbenchActions, ...sheetEntries]}
         />
       )}
       <div className={styles.actionSubmit}>

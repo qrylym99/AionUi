@@ -18,6 +18,7 @@ import {
   Lightning,
   LinkCloud,
   Puzzle,
+  SettingConfig,
   Robot,
   System,
   Toolkit,
@@ -65,6 +66,8 @@ export function getBuiltinSettingsNavItems(isDesktop: boolean, t: TranslateFn): 
       icon: <Toolkit theme='outline' size='16' />,
       path: 'tools',
     },
+    plugins: { id: 'plugins', label: t('guid.modes.plugins'), icon: <Puzzle />, path: 'plugins' },
+    presets: { id: 'presets', label: t('guid.modes.presets'), icon: <SettingConfig />, path: 'presets' },
     appearance: {
       id: 'appearance',
       label: t('settings.appearancePanel'),

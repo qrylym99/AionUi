@@ -2,8 +2,10 @@
  * @license
  * Copyright 2025 AionUi (aionui.com)
  * SPDX-License-Identifier: Apache-2.0
+ * Modified by qrylym99 on 2026-12-14: keep projects, chats and workgroups visible.
  */
 
+import LibrarySpacesSection from '@/renderer/pages/ResourceLibrary/LibrarySpacesSection';
 import type { TChatConversation } from '@/common/config/storage';
 import AionModal from '@/renderer/components/base/AionModal';
 import { useLayoutContext } from '@/renderer/hooks/context/LayoutContext';
@@ -11,7 +13,7 @@ import { useCronJobsMap } from '@/renderer/pages/cron';
 import { restrictToVerticalAxis } from '@/renderer/utils/ui/dndModifiers';
 import { DndContext, closestCenter } from '@dnd-kit/core';
 import { SortableContext, verticalListSortingStrategy } from '@dnd-kit/sortable';
-import { Button, Dropdown, Empty, Input, Menu, Modal, Tooltip } from '@arco-design/web-react';
+import { Button, Dropdown, Input, Menu, Modal, Tooltip } from '@arco-design/web-react';
 import { FolderClose, MoreOne, Plus, Right } from '@icon-park/react';
 import classNames from 'classnames';
 import React, { useCallback, useEffect, useMemo } from 'react';
@@ -250,17 +252,6 @@ const WorkspaceGroupedHistory: React.FC<WorkspaceGroupedHistoryProps> = ({
     [timelineSections]
   );
 
-  if (timelineSections.length === 0 && pinnedConversations.length === 0) {
-    return (
-      <>
-        {afterPinnedContent}
-        <div className='py-48px flex-center'>
-          <Empty description={t('conversation.history.noHistory')} />
-        </div>
-      </>
-    );
-  }
-
   return (
     <>
       <Modal
@@ -414,9 +405,12 @@ const WorkspaceGroupedHistory: React.FC<WorkspaceGroupedHistoryProps> = ({
         {afterPinnedContent}
 
         {/* L1: Projects section — workspace folders, peer to conversations */}
-        {projectGroups.length > 0 && (
+        {(!collapsed || projectGroups.length > 0) && (
           <div className='min-w-0'>
             {!collapsed && <SectionLabel sectionKey='projects' label={t('conversation.history.projectsSection')} />}
+            {!collapsed && !projectGroups.length && !collapsedSections.has('projects') && (
+              <div className='px-16px py-8px text-12px text-t-secondary'>{t('guid.library.noProjects')}</div>
+            )}
             {!collapsedSections.has('projects') &&
               projectGroups.map((group) => {
                 const projectMenu = (
@@ -505,11 +499,16 @@ const WorkspaceGroupedHistory: React.FC<WorkspaceGroupedHistoryProps> = ({
           </div>
         )}
 
+        <LibrarySpacesSection collapsed={collapsed} />
+
         {/* L1: Conversations section — peer to projects, internally split by timeline */}
-        {conversationOnlySections.length > 0 && (
+        {(!collapsed || conversationOnlySections.length > 0) && (
           <div className='min-w-0'>
             {!collapsed && (
               <SectionLabel sectionKey='conversations' label={t('conversation.history.conversationsSection')} />
+            )}
+            {!collapsed && !conversationOnlySections.length && !collapsedSections.has('conversations') && (
+              <div className='px-16px py-8px text-12px text-t-secondary'>{t('guid.library.noConversations')}</div>
             )}
             {!collapsedSections.has('conversations') &&
               conversationOnlySections.map((section) => (
@@ -524,6 +523,16 @@ const WorkspaceGroupedHistory: React.FC<WorkspaceGroupedHistoryProps> = ({
                   )}
                 </div>
               ))}
+          </div>
+        )}
+        {!collapsed && (
+          <div className='min-w-0'>
+            <SectionLabel sectionKey='workgroups' label={t('guid.library.workgroups')} />
+            {!collapsedSections.has('workgroups') && (
+              <div className='px-16px py-8px text-12px leading-20px text-t-secondary'>
+                {t('guid.library.workgroupsHint')}
+              </div>
+            )}
           </div>
         )}
       </div>

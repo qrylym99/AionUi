@@ -1,5 +1,11 @@
 # Changelog
 
+## 知屿 ISLE — 2026-12-14 工作存档
+
+- 完成个人品牌、独立 Bot、资源库与空间、侧栏栏目、会话模式、插件与预设、模型管理界面。
+- 保留 AionUi 的 Apache-2.0 许可和来源声明。
+- 详细范围与后续事项：[工作记录](docs/guides/isle-workbench.md)。
+
 ## [2.2.2](https://github.com/iOfficeAI/AionUi/compare/v2.2.1...v2.2.2) (2026-09-09)
 
 ### Desktop

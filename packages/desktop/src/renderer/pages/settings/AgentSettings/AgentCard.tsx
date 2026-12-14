@@ -4,6 +4,7 @@
  * SPDX-License-Identifier: Apache-2.0
  */
 
+import brandMark from '@/renderer/assets/brand-isle.svg';
 import React from 'react';
 import { Avatar, Button, Switch, Tag, Tooltip, Typography } from '@arco-design/web-react';
 import { Delete, EditTwo, Robot } from '@icon-park/react';
@@ -132,7 +133,9 @@ const AgentCard: React.FC<AgentCardProps> = (props) => {
           shape='square'
           style={{ flexShrink: 0, backgroundColor: avatar.kind === 'image' ? 'transparent' : 'var(--color-fill-2)' }}
         >
-          {avatar.kind === 'image' ? (
+          {agent.agent_type === 'aionrs' ? (
+            <img src={brandMark} alt='' className='w-32px h-32px' />
+          ) : avatar.kind === 'image' ? (
             <ThemedLogo
               src={avatar.value}
               alt={agent.name}
@@ -148,7 +151,9 @@ const AgentCard: React.FC<AgentCardProps> = (props) => {
         </Avatar>
         <div className='min-w-0 flex-1'>
           <div className='flex min-w-0 items-center gap-8px'>
-            <Typography.Text className='truncate text-14px font-medium text-t-primary'>{agent.name}</Typography.Text>
+            <Typography.Text className='truncate text-14px font-medium text-t-primary'>
+              {agent.agent_type === 'aionrs' ? t('guid.modes.builtinEngine') : agent.name}
+            </Typography.Text>
             <Tag
               data-testid={`agent-row-status-${agent.id}`}
               size='small'

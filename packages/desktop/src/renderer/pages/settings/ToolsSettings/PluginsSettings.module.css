@@ -1,0 +1,132 @@
+/* Plugin and preset settings by qrylym99, 2026-12-14. Apache-2.0. */
+.presetGrid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 18px;
+}
+.presetCard {
+  padding: 20px 20px 0;
+  border: 1px solid var(--border-base);
+  border-radius: 14px;
+  background: var(--bg-1);
+}
+.presetCard h3,
+.pluginCard h3 {
+  margin: 0;
+  font-size: 15px;
+  font-weight: 500;
+  color: var(--text-primary);
+}
+.presetCard p,
+.pluginCard p {
+  color: var(--text-secondary);
+  font-size: 13px;
+  line-height: 1.8;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.presetCard p {
+  min-height: 48px;
+  max-height: 130px;
+  overflow: auto;
+}
+.pageContent {
+  margin-top: 28px;
+}
+.sectionBar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 14px;
+}
+.sectionBar h2 {
+  margin: 0;
+  font-size: 12px;
+  color: var(--text-secondary);
+  font-weight: 400;
+}
+.sectionBar :global(.arco-btn) {
+  color: var(--text-secondary);
+  font-size: 12px;
+}
+.presetHeading {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.presetTitle {
+  flex: 1;
+}
+.presetIcon,
+.pluginIcon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 38px;
+  height: 38px;
+  border-radius: 10px;
+  background: var(--bg-3);
+  color: var(--text-secondary);
+  flex-shrink: 0;
+}
+.presetCode {
+  color: var(--text-secondary);
+  font-size: 10px;
+  font-family: monospace;
+  line-height: 20px;
+}
+.selectedPreset {
+  border-color: var(--primary);
+}
+.selectedPreset .presetIcon {
+  color: var(--primary);
+}
+.presetFooter {
+  border-top: 1px solid var(--border-base);
+  margin: 16px -20px 0;
+  padding: 12px 16px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+.presetFooter > :global(.arco-btn):first-child {
+  padding: 0 4px;
+  color: var(--text-secondary);
+  font-size: 12px;
+}
+.pluginToolbar {
+  display: flex;
+  gap: 10px;
+  margin-bottom: 20px;
+  align-items: center;
+}
+.pluginToolbar :global(.arco-input-group-wrapper) {
+  max-width: 340px;
+  flex: 1;
+}
+.pluginList {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.pluginCard {
+  display: flex;
+  gap: 18px;
+  align-items: center;
+  padding: 20px;
+  border: 1px solid var(--border-base);
+  border-radius: 12px;
+}
+.pluginCard small {
+  color: var(--text-secondary);
+  font-size: 11px;
+  margin-left: 8px;
+}
+.pluginCard p {
+  margin: 5px 0 0;
+}
+@media (max-width: 700px) {
+  .presetGrid {
+    grid-template-columns: 1fr;
+  }
+}

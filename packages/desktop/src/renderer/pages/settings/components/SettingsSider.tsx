@@ -8,11 +8,13 @@ import {
   Communication,
   Computer,
   Earth,
+  Ghost,
   Inbox,
   Info,
   Lightning,
   LinkCloud,
   Puzzle,
+  SettingConfig,
   Speed,
   System,
   Toolkit,
@@ -27,9 +29,12 @@ import { getSiderTooltipProps } from '@/renderer/utils/ui/siderTooltip';
 /** Builtin settings tab IDs in display order (must match router paths). */
 export const BUILTIN_TAB_IDS = [
   'agent',
+  'assistants',
   'model',
   'skills',
   'tools',
+  'plugins',
+  'presets',
   'appearance',
   'webui',
   'pet',
@@ -85,6 +90,7 @@ const SettingsSider: React.FC<{ collapsed?: boolean; tooltipEnabled?: boolean }>
   const { menus, groupHeaderAt } = useMemo(() => {
     // Build builtin items
     const builtinMap: Record<string, SiderItem> = {
+      assistants: { id: 'assistants', label: t('settings.assistants'), icon: <Ghost />, path: 'assistants' },
       model: { id: 'model', label: t('settings.model'), icon: <LinkCloud />, path: 'model' },
       agent: {
         id: 'agent',
@@ -104,6 +110,8 @@ const SettingsSider: React.FC<{ collapsed?: boolean; tooltipEnabled?: boolean }>
         icon: <Toolkit />,
         path: 'tools',
       },
+      plugins: { id: 'plugins', label: t('guid.modes.plugins'), icon: <Puzzle />, path: 'plugins' },
+      presets: { id: 'presets', label: t('guid.modes.presets'), icon: <SettingConfig />, path: 'presets' },
       appearance: { id: 'appearance', label: t('settings.appearancePanel'), icon: <Computer />, path: 'appearance' },
       webui: {
         id: 'webui',

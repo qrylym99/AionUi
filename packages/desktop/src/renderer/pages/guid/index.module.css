@@ -1,7 +1,8 @@
 .guidLayout {
-  width: clamp(var(--app-min-width, 360px), calc(100% - 32px), 800px);
+  /* Modified by qrylym99 on 2026-12-14: compact, responsive conversation home. */
+  width: min(100%, 760px);
   max-width: 100%;
-  padding: 0 16px;
+  padding: 0 20px;
   box-sizing: border-box;
   margin: 0 auto;
 }
@@ -10,7 +11,15 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  margin-bottom: 16px;
+  margin-bottom: 28px;
+}
+
+.heroTitle {
+  font-size: clamp(24px, 2.4vw, 30px);
+  line-height: 1.3;
+  font-weight: 600;
+  color: var(--text-primary);
+  margin: 0;
 }
 
 .assistantPromptHint {
@@ -361,7 +370,7 @@
 /* 移动端优化 */
 @media (max-width: 768px) {
   .guidLayout {
-    width: clamp(var(--app-min-width, 360px), calc(100% - 24px), 100%);
+    width: 100%;
     padding: 0 12px;
     padding-bottom: 100px; /* 为底部快捷按钮留出空间 */
     box-sizing: border-box;
@@ -421,7 +430,7 @@
 /* 小屏手机再收窄一点安全边距，提升可操作面积 */
 @media (max-width: 420px) {
   .guidLayout {
-    width: clamp(var(--app-min-width, 360px), calc(100% - 20px), 100%);
+    width: 100%;
     padding: 0 10px;
   }
 }
@@ -439,7 +448,7 @@
 
 /* 整体内容块略往上移，减轻「重心偏下」的感觉 */
 .guidContainer .guidLayout {
-  margin-top: -5vh;
+  margin-top: clamp(-88px, -9vh, -32px);
 }
 
 /* Agent 选中时：先放大再回落至略大（pop 动效） */

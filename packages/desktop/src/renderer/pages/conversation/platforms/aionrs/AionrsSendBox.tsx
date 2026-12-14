@@ -2,9 +2,13 @@
  * @license
  * Copyright 2025 AionUi (aionui.com)
  * SPDX-License-Identifier: Apache-2.0
+ * Modified by qrylym99 on 2026-12-14: use neutral copy for ordinary chat.
  */
 
 import { ipcBridge } from '@/common';
+import { useWorkbenchMode } from '@/renderer/components/chat/SendBox/WorkbenchModes/useWorkbenchMode';
+import { buildModeInput } from '@/renderer/components/chat/SendBox/WorkbenchModes/modeState';
+import { ModeMenu, ModeStatus, ModeDialogs } from '@/renderer/components/chat/SendBox/WorkbenchModes/ModeControls';
 import type { IConversationMcpStatus } from '@/common/config/storage';
 import AgentModeSelector from '@/renderer/components/agent/AgentModeSelector';
 import CommandQueuePanel from '@/renderer/components/chat/CommandQueuePanel';
@@ -185,6 +189,8 @@ const AionrsSendBox: React.FC<{
     configOptionsPort: teamPermission?.configOptionsPort,
     enabled: Boolean(conversation_id),
   });
+  const workbench = useWorkbenchMode(conversation_id);
+  const workbenchStateRef = useLatestRef(workbench.state);
   const runtimeMode = runtimeConfig.mode;
   const runtimeThoughtLevel = runtimeConfig.thoughtLevel;
 
@@ -265,7 +271,7 @@ const AionrsSendBox: React.FC<{
       try {
         void checkAndUpdateTitle(conversation_id, input);
         if (teamSendMessage) {
-          await teamSendMessage({ input, files });
+          await teamSendMessage({ input: buildModeInput(input, workbenchStateRef.current), files });
           emitter.emit('chat.history.refresh');
           if (files.length > 0) {
             emitter.emit('aionrs.workspace.refresh');
@@ -276,7 +282,7 @@ const AionrsSendBox: React.FC<{
         markSendStarted();
         setWaitingResponse(true);
         const res = await ipcBridge.conversation.sendMessage.invoke({
-          input,
+          input: buildModeInput(input, workbenchStateRef.current),
           conversation_id,
           files,
           // `@@` references. Omitting this makes the whole feature silently
@@ -312,6 +318,7 @@ const AionrsSendBox: React.FC<{
     },
     [
       checkAndUpdateTitle,
+      workbenchStateRef,
       conversation_id,
       current_model?.use_model,
       markSendAccepted,
@@ -752,6 +759,7 @@ const AionrsSendBox: React.FC<{
         onRetryStart={teamRuntime?.onRetryStart ? () => void teamRuntime.onRetryStart?.() : undefined}
       />
       <CrossSessionDisabledBanner />
+      <ModeDialogs controller={workbench} />
       <SendBox
         data-testid='aionrs-sendbox'
         onMobilePlusClick={isMobile ? () => setIsMobileSheetOpen(true) : undefined}
@@ -781,10 +789,9 @@ const AionrsSendBox: React.FC<{
         }
         placeholder={
           current_model?.use_model
-            ? t('acp.sendbox.placeholder', {
-                backend: agent_name || 'AionCLI',
-                defaultValue: `Send message to {{backend}}...`,
-              })
+            ? agent_name
+              ? t('acp.sendbox.placeholder', { backend: agent_name })
+              : t('guid.plainChatPlaceholder')
             : t('conversation.chat.noModelSelected')
         }
         onStop={effectiveHandleStop}
@@ -799,10 +806,12 @@ const AionrsSendBox: React.FC<{
             openFileSelector={openFileSelector}
             onLocalFilesAdded={handleFilesAdded}
             loadedMcpStatuses={loadedMcpStatuses}
+            workbenchMenu={<ModeMenu controller={workbench} />}
           />
         }
         rightTools={
           <div className='flex items-center gap-8px min-w-0'>
+            <ModeStatus controller={workbench} />
             <AgentModeSelector
               backend='aionrs'
               conversation_id={conversation_id}
@@ -895,7 +904,15 @@ const AionrsSendBox: React.FC<{
             open={isMobileSheetOpen}
             onClose={() => setIsMobileSheetOpen(false)}
             title={t('common.more', { defaultValue: 'More' })}
-            entries={sheetEntries}
+            entries={[
+              { key: 'goal', label: t('guid.modes.goal'), onClick: workbench.openGoal },
+              {
+                key: 'plan',
+                label: t('guid.modes.plan'),
+                onClick: () => workbench.update({ mode: workbench.state.mode === 'plan' ? 'chat' : 'plan' }),
+              },
+              ...sheetEntries,
+            ]}
           />
           {attachHiddenInput}
         </>

@@ -2,9 +2,11 @@
  * @license
  * Copyright 2025 AionUi (aionui.com)
  * SPDX-License-Identifier: Apache-2.0
+ * Modified by qrylym99 on 2026-12-14: separate ordinary chats from assistant presets.
  */
 
 import { ipcBridge } from '@/common';
+import { modeKey, type WorkbenchMode } from '@/renderer/components/chat/SendBox/WorkbenchModes/modeState';
 import { type ChatFileRef, chatFileRefPath } from '@/common/types/chatFile';
 import type { IMcpServer, TProviderWithModel } from '@/common/config/storage';
 import { toSessionMcpServer } from '@/renderer/hooks/mcp/catalog';
@@ -27,6 +29,10 @@ export type GuidSendDeps = {
   setDir: React.Dispatch<React.SetStateAction<string>>;
   setLoading: React.Dispatch<React.SetStateAction<boolean>>;
   loading: boolean;
+
+  // Plain chats never inherit a named assistant or its defaults.
+  plainChat?: boolean;
+  workbenchState?: WorkbenchMode;
 
   // Assistant state
   selectedAssistantId: string | null;
@@ -76,6 +82,8 @@ export const useGuidSend = (deps: GuidSendDeps): GuidSendResult => {
     setDir,
     setLoading,
     loading,
+    plainChat = false,
+    workbenchState,
     selectedAssistantId,
     selectedAssistantBackend,
     selectedMode,
@@ -100,17 +108,18 @@ export const useGuidSend = (deps: GuidSendDeps): GuidSendResult => {
   const sendingRef = useRef(false);
 
   const handleSend = useCallback(async () => {
-    if (!selectedAssistantId) {
+    if (!plainChat && !selectedAssistantId) {
       return;
     }
 
     const isCustomWorkspace = !!dir;
     const finalWorkspace = dir || '';
 
-    const assistantConversationId = selectedAssistantId;
-    const assistantBackend = selectedAssistantBackend;
-    const enabled_skills_to_send = guidEnabledSkills ?? assistantDefaultSkillIds;
-    const excludeBuiltinSkills = guidDisabledBuiltinSkills ?? assistantDefaultDisabledBuiltinSkillIds;
+    const assistantConversationId = plainChat ? null : selectedAssistantId;
+    const assistantBackend = plainChat ? 'aionrs' : selectedAssistantBackend;
+    const enabled_skills_to_send = guidEnabledSkills ?? (plainChat ? undefined : assistantDefaultSkillIds);
+    const excludeBuiltinSkills =
+      guidDisabledBuiltinSkills ?? (plainChat ? undefined : assistantDefaultDisabledBuiltinSkillIds);
     const selectedAllMcpServerIds = selectedMcpServerIds ?? [];
     const selectedMcpServerIdSet = new Set(selectedAllMcpServerIds);
     const selectedUserMcpServerIds = availableMcpServers
@@ -122,7 +131,7 @@ export const useGuidSend = (deps: GuidSendDeps): GuidSendResult => {
     const selectedSessionMcpServers = availableMcpServers
       .filter((server) => selectedMcpServerIdSet.has(server.id) && server.builtin === true)
       .map((server) => toSessionMcpServer(server));
-    const defaultSelectedMcpServerIds = assistantDefaultMcpIds;
+    const defaultSelectedMcpServerIds = plainChat ? undefined : assistantDefaultMcpIds;
     const defaultSelectedUserMcpServerIds = availableMcpServers
       .filter((server) => (defaultSelectedMcpServerIds ?? []).includes(server.id) && server.builtin !== true)
       .map((server) => server.id);
@@ -179,12 +188,31 @@ export const useGuidSend = (deps: GuidSendDeps): GuidSendResult => {
         const conversation = await ipcBridge.conversation.create.invoke({
           name: input,
           model: current_model,
-          assistant: {
-            id: assistantConversationId,
-            locale: localeKey,
-            conversation_overrides: assistantOverrides,
-          },
+          ...(plainChat
+            ? { type: 'aionrs' as const }
+            : {
+                assistant: {
+                  id: assistantConversationId!,
+                  locale: localeKey,
+                  conversation_overrides: assistantOverrides,
+                },
+              }),
           extra: {
+            ...(plainChat
+              ? {
+                  thought_level: selectedThoughtLevelValue || undefined,
+                  session_mode: selectedMode || undefined,
+                  preset_enabled_skills: enabled_skills_to_send,
+                  exclude_auto_inject_skills: excludeBuiltinSkills,
+                  system_prompt: [
+                    "You are the AI assistant in the user's personal AI workbench. The application is called Personal AI Workbench (个人 AI 工作台).",
+                    'When asked who you are, briefly describe yourself as an AI assistant and, when useful, state the selected model ID below. Do not introduce yourself as AionUi, AionCLI, Codex, or a named personal bot. Do not infer the model developer from the application or tool names.',
+                    `Selected model ID: ${JSON.stringify(current_model.use_model)}.`,
+                    "Respond directly in the user's language. Answer greetings and ordinary questions conversationally without inspecting the workspace, searching memory files, or listing tools and configuration features.",
+                    'Use tools when needed for the requested task. Do not claim preferences or memories persist across chats unless an enabled mechanism has actually saved them. Do not promise automatic cross-chat memory.',
+                  ].join('\n'),
+                }
+              : {}),
             default_files: files.map(chatFileRefPath),
             workspace: finalWorkspace,
             custom_workspace: isCustomWorkspace,
@@ -198,6 +226,17 @@ export const useGuidSend = (deps: GuidSendDeps): GuidSendResult => {
           return;
         }
 
+        if (workbenchState) {
+          try {
+            localStorage.setItem(modeKey(conversation.id), JSON.stringify(workbenchState));
+            localStorage.setItem(
+              modeKey('new'),
+              JSON.stringify({ ...workbenchState, mode: 'chat', goal: '', paused: false })
+            );
+          } catch {
+            Message.warning(t('guid.modes.saveError'));
+          }
+        }
         if (isCustomWorkspace) {
           updateWorkspaceTime(finalWorkspace);
         }
@@ -285,6 +324,8 @@ export const useGuidSend = (deps: GuidSendDeps): GuidSendResult => {
     input,
     files,
     dir,
+    plainChat,
+    workbenchState,
     selectedAssistantId,
     selectedAssistantBackend,
     selectedMode,
@@ -339,11 +380,8 @@ export const useGuidSend = (deps: GuidSendDeps): GuidSendResult => {
     t,
   ]);
 
-  // Calculate button disabled state
-  // Calculate button disabled state. Empty input is allowed once an assistant is
-  // picked — that path creates an empty conversation ("start chat") rather than
-  // sending a message, so the gate only blocks while loading or with no assistant.
-  const isButtonDisabled = loading || !selectedAssistantId;
+  // An ordinary chat requires no assistant selection.
+  const isButtonDisabled = loading || (!plainChat && !selectedAssistantId);
 
   return {
     handleSend,

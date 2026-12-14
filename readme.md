@@ -1,3 +1,29 @@
+<!-- Modified by qrylym99 on 2026-12-13: document this personal workspace fork. -->
+
+# 知屿 ISLE
+
+这是 [qrylym99/AionUi](https://github.com/qrylym99/AionUi) 的个人定制版本，基于 [iOfficeAI/AionUi](https://github.com/iOfficeAI/AionUi) 开发，保留上游 Apache-2.0 许可与版权声明。
+
+个人 AI 学习与工作平台。当前已加入独立 Bot、资源库与可交互空间、会话工作模式、插件管理、Agent 预设和紧凑的模型提供商设置。普通新会话直接使用所选 API 模型。
+
+本次存档与功能边界见 [2026-12-14 工作记录](docs/guides/isle-workbench.md)。以下保留上游项目说明与许可信息。
+
+---
+
+## 个人 Bot
+
+模型设置新增“自定义模型 API”：支持 OpenAI Chat Completions、OpenAI Responses、Anthropic Messages、Gemini API。填写 Provider ID、显示名称、Base URL、密钥和模型目录；可手动输入模型 ID，或点击按钮获取目录。密钥交由现有后端保存，不写入前端本地存储。
+
+新会话与 Bot 的模型选择旁提供“自动 / Low / Medium / High”思考强度，选择随新会话的 `thought_level` 参数传递。它不是固定速度档位，实际效果取决于服务商和模型是否支持；不支持时应选择自动。没有自动发起付费测试请求。
+
+从侧栏“我的 Bot”进入对话界面；底部输入消息并选择模型，发送后创建专属 Bot 会话。点击机器人头像打开设置，目前仅包含形象、名称、对话特点。支持本地 PNG/JPEG/WebP 头像（不超过 2 MB）。原有工作目录和学习配置会保留，但本版不在设置中展示。
+
+右上角的三个图标分别打开本地待办、定时任务、自动化指令清单。待办支持完成和删除，自动化指令可保存并手动交给 Bot 执行，尚未接入事件触发。助手管理已移入“设置 → AI 核心 → 助手”。
+
+定时任务与自动化入口已收进 Bot。任务列表仍使用现有调度数据，创建任务时选择此 Bot 和相同工作文件夹。旧 `/scheduled` 地址会跳转到 Bot，任务详情链接继续有效。定期主动检查需要发布实际任务，电脑及应用需运行；尚未接入事件触发器或 DSH 引擎。
+
+---
+
 <p align="center">
   <img src="./resources/aionui-banner-1.png" alt="AionUi - Cowork with AI Agents" width="100%">
 </p>

@@ -17,12 +17,19 @@ import type { FeedbackModuleTag } from '@/common/types/feedbackDiagnostics';
  * before the user can click the report button.
  */
 const ROUTE_MODULE_MAP: ReadonlyArray<readonly [prefix: string, tag: FeedbackModuleTag]> = [
+  ['/bot/tasks', 'scheduled-task'],
+  ['/bot/chat', 'conversation-session'],
+  ['/bot', 'assistant-preset'],
+  ['/library', 'workspace-preview'],
   ['/conversation', 'conversation-session'],
   ['/team', 'agent-team'],
   ['/scheduled', 'scheduled-task'],
   ['/assistants', 'assistant-preset'],
   ['/settings/agent', 'agent-detection'],
   ['/settings/model', 'model-auth'],
+  ['/settings/plugins', 'skills-plugin'],
+  ['/settings/presets', 'assistant-preset'],
+  ['/settings/assistants', 'assistant-preset'],
   ['/settings/skills', 'skills-plugin'],
   ['/settings/tools', 'mcp-tools'],
   ['/settings/appearance', 'display-desktop'],
