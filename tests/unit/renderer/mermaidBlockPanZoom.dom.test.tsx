@@ -5,7 +5,7 @@
  */
 
 import { beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
-import { fireEvent, render, screen } from '@testing-library/react';
+import { act, fireEvent, render, screen } from '@testing-library/react';
 import React from 'react';
 
 const renderMock = vi.hoisted(() => vi.fn());
@@ -96,7 +96,10 @@ describe('MermaidBlock pan/zoom', () => {
   });
 
   it('shows zoom controls and applies/resets scale when enablePanZoom is set', async () => {
-    render(<MermaidBlock code={'graph TD; A-->B'} enablePanZoom />);
+    // Flush the asynchronous SVG render and its transform-reset effect before interacting.
+    await act(async () => {
+      render(<MermaidBlock code={'graph TD; A-->B'} enablePanZoom />);
+    });
     const diagram = await screen.findByTestId('mermaid-diagram');
     // Pan viewport clips (hidden overflow) instead of native scroll.
     expect(diagram.style.overflow).toBe('hidden');
